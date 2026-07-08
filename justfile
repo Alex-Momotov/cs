@@ -8,10 +8,11 @@ test:
 
 # ── release ───────────────────────────────────────────────────────────────────
 # Everything below builds and ships entirely on this machine — no CI runner. macOS
-# arm64 builds natively; macOS x86_64 and both Linux arches cross-compile locally.
-# cs has no C dependencies, so unlike entropycat's pipeline this needs none of the
-# CC/CFLAGS overrides or rdkafka-sys cleans — plain `cargo build` / `cargo zigbuild`
-# per target is enough.
+# arm64 builds natively; macOS x86_64 cross-compiles with the system clang; both
+# Linux arches cross-compile with zig (`cargo zigbuild`), which bundles its own
+# glibc sysroots. Pure Rust, no C dependencies, so no toolchain overrides needed.
+# Requires: brew install zig; cargo install cargo-zigbuild; rustup target add
+# x86_64-apple-darwin x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu.
 
 [script]
 bump:

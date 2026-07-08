@@ -14,6 +14,7 @@ pub struct Session {
     transcript_path: PathBuf,
     aux_dir: PathBuf,
     file_history_dir: PathBuf,
+    session_env_dir: PathBuf,
 }
 
 impl Session {
@@ -30,7 +31,7 @@ impl Session {
     }
 
     /// Removes the transcript plus every associated directory
-    /// (subagents/tool-results, and file-history checkpoints).
+    /// (subagents/tool-results, file-history checkpoints, session-env).
     /// Nothing about a session is left orphaned after this.
     pub fn delete(&self) -> std::io::Result<()> {
         if self.transcript_path.is_file() {
@@ -41,6 +42,9 @@ impl Session {
         }
         if self.file_history_dir.is_dir() {
             fs::remove_dir_all(&self.file_history_dir)?;
+        }
+        if self.session_env_dir.is_dir() {
+            fs::remove_dir_all(&self.session_env_dir)?;
         }
         Ok(())
     }
@@ -82,6 +86,7 @@ pub fn list_for_dir(cwd: &Path) -> std::io::Result<Vec<Session>> {
         let name = resolve_name(&path).unwrap_or_else(|| id.clone());
         let aux_dir = project_dir.join(&id);
         let file_history_dir = paths::file_history_dir().join(&id);
+        let session_env_dir = paths::session_env_dir().join(&id);
 
         sessions.push(Session {
             id,
@@ -89,6 +94,7 @@ pub fn list_for_dir(cwd: &Path) -> std::io::Result<Vec<Session>> {
             transcript_path: path,
             aux_dir,
             file_history_dir,
+            session_env_dir,
         });
     }
 

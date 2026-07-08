@@ -3,9 +3,12 @@ use std::path::Path;
 use crate::commands::{confirm, find_session};
 use crate::session::{self, Session};
 
-pub fn run_one(cwd: &Path, id: &str, yes: bool, force: bool) -> std::io::Result<()> {
+/// Deleting a single, explicitly-named session never prompts — you already
+/// said which one. Confirmation is reserved for `--all`, where a typo in the
+/// working directory could otherwise wipe out sessions you meant to keep.
+pub fn run_one(cwd: &Path, query: &str, force: bool) -> std::io::Result<()> {
     let sessions = session::list_for_dir(cwd)?;
-    let target = find_session(&sessions, id);
+    let target = find_session(&sessions, query);
 
     let live = session::list_live_processes();
     if target.is_live(&live) && !force {
@@ -16,17 +19,6 @@ pub fn run_one(cwd: &Path, id: &str, yes: bool, force: bool) -> std::io::Result<
             target.name()
         );
         std::process::exit(1);
-    }
-
-    if !yes
-        && !confirm(&format!(
-            "Delete session {} ({})?",
-            target.id(),
-            target.name()
-        ))?
-    {
-        println!("Aborted.");
-        return Ok(());
     }
 
     target.delete()?;

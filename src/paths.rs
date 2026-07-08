@@ -21,6 +21,10 @@ pub fn sessions_registry_dir() -> PathBuf {
     claude_home().join("sessions")
 }
 
+pub fn session_env_dir() -> PathBuf {
+    claude_home().join("session-env")
+}
+
 /// Claude Code's own encoding rule: the working directory path with every
 /// non-alphanumeric character replaced by `-`.
 pub fn encode_project_path(cwd: &Path) -> String {

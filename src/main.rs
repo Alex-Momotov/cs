@@ -22,12 +22,12 @@ enum Command {
     Ls,
     /// Delete a session (and its file-history + subagent data)
     Rm {
-        /// Session id, or an unambiguous prefix of one
+        /// Session id, an unambiguous id prefix, or its exact name
         id: Option<String>,
         /// Delete every session associated with the current directory
         #[arg(long)]
         all: bool,
-        /// Skip the confirmation prompt
+        /// Skip the confirmation prompt (only asked for --all)
         #[arg(short = 'y', long)]
         yes: bool,
         /// Delete even if the session is currently open in another terminal
@@ -36,7 +36,7 @@ enum Command {
     },
     /// Rename a session
     Rename {
-        /// Session id, or an unambiguous prefix of one
+        /// Session id, an unambiguous id prefix, or its exact name
         id: String,
         /// New display name
         name: String,
@@ -61,9 +61,9 @@ fn main() {
             force,
         } => match (all, id) {
             (true, _) => commands::rm::run_all(&cwd, yes, force),
-            (false, Some(id)) => commands::rm::run_one(&cwd, &id, yes, force),
+            (false, Some(id)) => commands::rm::run_one(&cwd, &id, force),
             (false, None) => {
-                eprintln!("error: provide a session id, or pass --all");
+                eprintln!("error: provide a session id or name, or pass --all");
                 std::process::exit(1);
             }
         },
