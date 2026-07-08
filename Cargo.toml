@@ -1,6 +1,6 @@
 [package]
 name = "cs"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "List, rename, and delete Claude Code sessions tied to the current directory"
 license = "MIT"
