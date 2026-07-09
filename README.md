@@ -33,19 +33,15 @@ Installs to `~/.local/bin/cs` (override with `CS_INSTALL_DIR`).
 ```text
 cs ls                       list sessions for the current directory: id + name
 cs rename <id|name> <name>  rename a session
-cs rm <id|name>...          delete one or more sessions and their associated files — no prompt
-cs rm --all                 delete every session for the current directory — prompts first
+cs rm <id|name>...          delete one or more sessions and their associated files
+cs rm --all                 delete every session for the current directory
 
   -y, --yes    skip the confirmation prompt (only relevant with --all)
   --force      also act on a session that's currently open in another terminal
 ```
 
 `<id|name>` accepts a full session id, an unambiguous id prefix, or its exact display
-name; an ambiguous name (shared by more than one session) is rejected in favor of the id.
-Deleting explicitly-named sessions never prompts — you already said which ones — and `cs rm`
-resolves every argument before deleting anything, so an unrecognised id aborts the whole
-command rather than leaving it half-applied. `--all` always prompts unless `-y` is passed,
-since a typo in the working directory could otherwise wipe out sessions you meant to keep.
+name;
 
 A session marked `(live)` in `cs ls` is currently open elsewhere. `cs rm` refuses to
 delete it unless `--force` is passed; `cs rename` will warn but still allow it, since a
@@ -57,4 +53,4 @@ Every command first checks that the on-disk layout it depends on
 (`~/.claude/projects`, `~/.claude/file-history`) actually exists, and refuses to proceed
 if it doesn't. Claude Code's session storage format is internal and undocumented, and
 can change between versions — `cs` is built against a snapshot of that format, not an
-official API, so it fails closed rather than guessing when something looks unfamiliar.
+official API, so it fails rather than guessing when dir structure has changed.
