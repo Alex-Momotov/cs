@@ -20,10 +20,10 @@ struct Cli {
 enum Command {
     /// List sessions associated with the current directory
     Ls,
-    /// Delete a session (and its file-history + subagent data)
+    /// Delete sessions (and their file-history + subagent data)
     Rm {
-        /// Session id, an unambiguous id prefix, or its exact name
-        id: Option<String>,
+        /// Session ids, unambiguous id prefixes, or exact names
+        ids: Vec<String>,
         /// Delete every session associated with the current directory
         #[arg(long)]
         all: bool,
@@ -55,17 +55,17 @@ fn main() {
     let result = match cli.command {
         Command::Ls => commands::ls::run(&cwd),
         Command::Rm {
-            id,
+            ids,
             all,
             yes,
             force,
-        } => match (all, id) {
+        } => match (all, ids.as_slice()) {
             (true, _) => commands::rm::run_all(&cwd, yes, force),
-            (false, Some(id)) => commands::rm::run_one(&cwd, &id, force),
-            (false, None) => {
-                eprintln!("error: provide a session id or name, or pass --all");
+            (false, []) => {
+                eprintln!("error: provide one or more session ids or names, or pass --all");
                 std::process::exit(1);
             }
+            (false, ids) => commands::rm::run(&cwd, ids, force),
         },
         Command::Rename { id, name } => commands::rename::run(&cwd, &id, &name),
     };

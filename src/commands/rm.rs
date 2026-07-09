@@ -1,28 +1,42 @@
+use std::collections::HashSet;
 use std::path::Path;
 
 use crate::commands::{confirm, find_session};
 use crate::session::{self, Session};
 
-/// Deleting a single, explicitly-named session never prompts — you already
-/// said which one. Confirmation is reserved for `--all`, where a typo in the
-/// working directory could otherwise wipe out sessions you meant to keep.
-pub fn run_one(cwd: &Path, query: &str, force: bool) -> std::io::Result<()> {
+/// Deleting explicitly-named sessions never prompts — you already said which
+/// ones. Confirmation is reserved for `--all`, where a typo in the working
+/// directory could otherwise wipe out sessions you meant to keep.
+///
+/// Every query is resolved, and every target checked for liveness, before
+/// anything is deleted: a bad id half-way through the list leaves the earlier
+/// sessions intact rather than partially applying the command.
+pub fn run(cwd: &Path, queries: &[String], force: bool) -> std::io::Result<()> {
     let sessions = session::list_for_dir(cwd)?;
-    let target = find_session(&sessions, query);
+    let mut seen = HashSet::new();
+    let targets: Vec<&Session> = queries
+        .iter()
+        .map(|q| find_session(&sessions, q))
+        .filter(|s| seen.insert(s.id()))
+        .collect();
 
     let live = session::list_live_processes();
-    if target.is_live(&live) && !force {
-        eprintln!(
-            "error: session {} ({}) is currently open in another terminal.\n\
-             Close it, or pass --force to delete anyway.",
-            target.id(),
-            target.name()
-        );
-        std::process::exit(1);
+    if !force {
+        let open: Vec<&&Session> = targets.iter().filter(|s| s.is_live(&live)).collect();
+        if !open.is_empty() {
+            eprintln!("error: currently open in another terminal:");
+            for s in &open {
+                eprintln!("  {}  {}", s.id(), s.name());
+            }
+            eprintln!("Close it, or pass --force to delete anyway.");
+            std::process::exit(1);
+        }
     }
 
-    target.delete()?;
-    println!("Deleted {} ({})", target.id(), target.name());
+    for target in &targets {
+        target.delete()?;
+        println!("Deleted {} ({})", target.id(), target.name());
+    }
     Ok(())
 }
 
