@@ -18,6 +18,8 @@ Session deletion is a long-standing Claude Code feature request
 [#53342](https://github.com/anthropics/claude-code/issues/53342)) — until it ships
 natively, `cs` fills the gap.
 
+![cs ls output](screenshot.png)
+
 ### Install
 
 macOS (arm64, x86_64) and Linux (arm64, x86_64):
